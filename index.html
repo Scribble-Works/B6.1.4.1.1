@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic 6 - Ratio Architect</title>
+    <style>
+        :root {
+            --primary-blue: #3498db;
+            --success-green: #2ecc71;
+            --error-red: #e74c3c;
+            --accent-yellow: #f1c40f;
+        }
+
+        body {
+            margin: 0;
+            margin-top: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: url('asset/Basic 6 final.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        #game-container {
+            width: 450px;
+            height: 600px;
+            background: rgba(0, 0, 0, 0.5);
+            position: relative;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        #ui-layer {
+            margin-top: 80px; 
+            width: 80%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .question-text { font-weight: bold; font-size: 1.1rem; margin-bottom: 15px; line-height: 1.4; }
+        .options { display: grid; gap: 10px; }
+        
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            background: var(--primary-blue);
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover { filter: brightness(1.1); }
+        img{float: left;}
+        #stats { position: absolute; top: 10px; right: 10px; color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="ui-layer">
+        <img src="asset/photo_2026-02-10_07-43-14-removebg-preview.png" alt="logo" height="50">
+        <h1>Ratio Architect</h1>
+        <p>B6.1.4.1.1 Use concrete models and pictorial representations to explain a ratio as a concept that shows the number of times one quantity can be obtained in another and write this symbolically and in its simplest form</p>
+        <div id="stats">Score: <span id="score">0</span>/10</div>
+        <div id="game-box">
+            <p class="question-text" id="question">Loading challenge...</p>
+            <div class="options" id="options"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+    const questions = [
+    { q: "A bag has 3 red pens and 9 blue pens. What is the ratio of red to blue?", a: ["3 : 9", "1 : 3", "9 : 3"], c: 1 },
+    { q: "Simplify the ratio 10 : 20", a: ["1 : 2", "5 : 10", "2 : 1"], c: 0 },
+    { q: "There are 5 boys and 5 girls. What is the ratio in simplest form?", a: ["5 : 5", "1 : 1", "0 : 0"], c: 1 },
+    { q: "A recipe uses 2 cups of sugar for every 8 cups of flour. What is the ratio?", a: ["1 : 4", "4 : 1", "2 : 4"], c: 0 },
+    { q: "Which symbol is used to write a ratio?", a: [";", "/", ":"], c: 2 },
+    { q: "If the ratio of cats to dogs is 2 : 5, how many dogs are there for every 2 cats?", a: ["2", "5", "7"], c: 1 },
+    { q: "Simplify 12 : 4", a: ["1 : 3", "3 : 1", "6 : 2"], c: 1 },
+    { q: "In a class, the ratio of teachers to students is 1 : 30. How many students for 2 teachers?", a: ["30", "60", "31"], c: 1 },
+    { q: "Simplify 15 : 25", a: ["3 : 5", "5 : 3", "1 : 5"], c: 0 },
+    { q: "A car travels 100km in 2 hours. What is the ratio of distance to time in simplest form?", a: ["100 : 2", "50 : 1", "25 : 1"], c: 1 }
+];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    const playSound = (freq, type) => {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.5);
+        osc.stop(ctx.currentTime + 0.5);
+    };
+
+    function loadQuestion() {
+        if (currentIdx >= 10 || currentIdx >= questions.length) {
+            celebrate();
+            return;
+        }
+        const item = questions[currentIdx];
+        document.getElementById('question').innerText = item.q;
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        
+        item.a.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(i) {
+        if (i === questions[currentIdx].c) {
+            score++;
+            playSound(880, 'sine');
+            document.getElementById('score').innerText = score;
+        } else {
+            playSound(220, 'square');
+        }
+        currentIdx++;
+        loadQuestion();
+    }
+
+    function celebrate() {
+        document.getElementById('game-box').innerHTML = `<h2>Ratio Expert!</h2><p>You scored ${score}/10</p>`;
+        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
